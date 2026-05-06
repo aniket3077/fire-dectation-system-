@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  
+  // Relations
+  sensorLogs SensorLog[]
+  
+  @@map("users")
+}
+
+model SensorLog {
+  id           String   @id @default(cuid())
+  gasLevel     Int
+  fireDetected Boolean
+  timestamp    DateTime @default(now())
+  flameValue   Int?
+  temperature  Float?
+  humidity     Float?
+  deviceId     String?
+  alarmActive  Boolean  @default(false)
+  
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("sensor_logs")
+}
+
+model EmergencyLog {
+  id          String   @id @default(cuid())
+  type        String   // FIRE, GAS, GAS_WARNING
+  severity    String   // HIGH, MEDIUM, LOW
+  message     String
+  sensorData  String   // JSON string of sensor readings
+  timestamp   DateTime @default(now())
+  
+  @@map("emergency_logs")
+}
